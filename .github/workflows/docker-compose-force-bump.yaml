@@ -69,11 +69,12 @@ jobs:
       # action_required, and the app-attributed merge push is what triggers the rolling release.
       - name: Generate distro CI app token
         id: app-token
-        # Narrower token permissions follow in camunda/smx#177.
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0 # zizmor: ignore[github-app]
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ steps.secrets.outputs.GH_APP_ID_DISTRO_CI }}
           private-key: ${{ steps.secrets.outputs.GH_APP_PRIVATE_KEY_DISTRO_CI }}
+          permission-contents: write
+          permission-pull-requests: write
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
