@@ -9,4 +9,17 @@
     "github>camunda/camunda-distributions//.github/config/renovatebot/renovate-main.json5",
     ":semanticCommitTypeAll(deps)",
   ],
+  packageRules: [
+    {
+      description: "Pause HashiCorp updates while the release key compromise is unconfirmed",
+      matchPackageNames: ["hashicorp/**"],
+      enabled: false,
+    },
+    {
+      description: "Pause HashiCorp Helm chart updates while the release key compromise is unconfirmed",
+      matchDatasources: ["helm"],
+      matchRegistryUrls: ["https://helm.releases.hashicorp.com"],
+      enabled: false,
+    },
+  ],
 }
