@@ -9,4 +9,24 @@
     "github>camunda/camunda-distributions//.github/config/renovatebot/renovate-main.json5",
     ":semanticCommitTypeAll(deps)",
   ],
+  // HashiCorp hold. This repository extends no shared Renovate preset, so it carries its own.
+  // These rules sit after every extended preset, so they win over all of them.
+  // Lift only when HashiCorp has confirmed the release key rotation AND the SMX team has
+  // explicitly approved removing it. Not on a date.
+  // https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
+  packageRules: [
+    {
+      // Matches `packageName`, e.g. the GitHub Action `hashicorp/vault-action`.
+      description: "Pause HashiCorp updates while the release key compromise is unconfirmed",
+      matchPackageNames: ["hashicorp/**"],
+      enabled: false,
+    },
+    {
+      // HashiCorp Helm charts (e.g. `vault`) carry no `hashicorp/` prefix in their name.
+      description: "Pause HashiCorp Helm chart updates while the release key compromise is unconfirmed",
+      matchDatasources: ["helm"],
+      matchRegistryUrls: ["https://helm.releases.hashicorp.com"],
+      enabled: false,
+    },
+  ],
 }
