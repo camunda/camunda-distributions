@@ -23,7 +23,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       id-token: write
-      contents: write
+      contents: read
     steps:
       #
       # Init.
@@ -94,9 +94,29 @@ jobs:
           - **Release strategy:** Camunda Docker Compose release is a rolling release. Hence, it's always 1 artifact per Camunda minor version.
           - **Latest update:** $(date)
           EOF
+      - name: Import the distro-ci App key from Vault
+        id: secrets
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
+        with:
+          url: ${{ secrets.VAULT_ADDR }}
+          method: jwt
+          role: ${{ secrets.VAULT_JWT_ROLE }}
+          path: ${{ secrets.VAULT_JWT_PATH }}
+          jwtGithubAudience: ${{ secrets.VAULT_JWT_AUDIENCE }}
+          exportEnv: false
+          secrets: |
+            secret/data/products/distribution/ci GH_APP_ID_DISTRO_CI;
+            secret/data/products/distribution/ci GH_APP_PRIVATE_KEY_DISTRO_CI;
+      - name: Generate the release token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ steps.secrets.outputs.GH_APP_ID_DISTRO_CI }}
+          private-key: ${{ steps.secrets.outputs.GH_APP_PRIVATE_KEY_DISTRO_CI }}
+          permission-contents: write
       - name: Clean up old release
         env:
-          GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           gh release list | tee | grep -v idp-enabled | grep "${{ env.DOCKER_COMPOSE_NAME }}" &&
             gh release delete ${{ env.DOCKER_COMPOSE_NAME }} --cleanup-tag
@@ -109,6 +129,7 @@ jobs:
         id: gh-release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
+          token: ${{ steps.app-token.outputs.token }}
           name: ${{ env.DOCKER_COMPOSE_NAME }}
           tag_name: ${{ env.DOCKER_COMPOSE_NAME }}
           body_path: RELEASE-NOTES.md
