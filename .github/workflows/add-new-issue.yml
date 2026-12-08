@@ -34,12 +34,13 @@ jobs:
           exportEnv: true
 
       - name: Generate GitHub token
-        # Narrower token permissions follow in camunda/smx#177.
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0 # zizmor: ignore[github-app]
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: generate-github-token
         with:
           app-id: ${{ env.GH_APP_ID_DISTRO_CI }}
           private-key: ${{ env.GH_APP_PRIVATE_KEY_DISTRO_CI }}
+          permission-issues: read
+          permission-organization-projects: write
       
       - name: Add to Distribution Team project
         uses: actions/add-to-project@f2c1f1fa649a891be84948ea89b5dfba1526ef05 # v2.0.1
