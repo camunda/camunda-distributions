@@ -17,7 +17,7 @@ This repository contains the official Camunda 8 Self-Managed distributions for D
 
 ## Repository Purpose
 
-- Provide Docker Compose setups for local development across all actively supported Camunda 8 minor versions (currently 8.4–8.10).
+- Provide Docker Compose setups for local development across all actively supported Camunda 8 minor versions (currently 8.4–8.11).
 - Validate those setups with Playwright E2E tests in CI.
 - Publish rolling releases (one artifact per minor version) to the Camunda registry on every merge to `main`.
 

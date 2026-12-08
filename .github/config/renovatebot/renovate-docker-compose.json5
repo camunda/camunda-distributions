@@ -70,6 +70,16 @@
       // Allows only patch and alpha, but no -rc (e.g., 8.7.0, 8.7.0-alpha3, but no 8.7.0-alpha3-rc1).
       "allowedVersions": "/^8\\.9\\.\\d+(-alpha[0-9]*)?$/"
     },
+    {
+      groupName: "camunda-docker-compose-8.11",
+      addLabels: ["version/8.11", "deps/docker-compose"],
+      matchFileNames: ["docker-compose/versions/camunda-8.11/**"],
+    },
+    {
+      matchFileNames: ["docker-compose/versions/camunda-8.11/**"],
+      matchPackageNames: ["camunda/camunda", "camunda/connectors-bundle", "camunda/optimize", "camunda/hub"],
+      allowedVersions: "/^8\\.11\\.\\d+(-alpha\\d+(\\.\\d+)?)?$/",
+    },
     // End of minor cycle chores.
 
   ],

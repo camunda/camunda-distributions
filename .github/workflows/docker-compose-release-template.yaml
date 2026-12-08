@@ -68,10 +68,12 @@ jobs:
       # Release
       # TODO: Use gomplate to generate the Docker Compose release notes.
       - name: Create release notes
+        id: release-notes
         env:
           REF: ${{ github.ref }}
         run: |
           grep _VERSION ${{ env.DOCKER_COMPOSE_WORKING_DIRECTORY }}/.env > VERSIONS.txt
+          echo "prerelease=$(grep -qE '^CAMUNDA[A-Z_]*_VERSION=[^[:space:]]*-alpha' VERSIONS.txt && echo true || echo false)" >> "$GITHUB_OUTPUT"
           mapfile -t versions < VERSIONS.txt
           cat << EOF > RELEASE-NOTES.md
           $(cat ${{ env.DOCKER_COMPOSE_WORKING_DIRECTORY }}/README.md) 
@@ -139,6 +141,7 @@ jobs:
           tag_name: ${{ env.DOCKER_COMPOSE_NAME }}
           body_path: RELEASE-NOTES.md
           draft: false
+          prerelease: ${{ steps.release-notes.outputs.prerelease }}
           files: |
             ${{ env.DOCKER_COMPOSE_NAME }}.zip
             ${{ env.DOCKER_COMPOSE_NAME }}.cosign.bundle

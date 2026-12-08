@@ -1,6 +1,6 @@
 # Agent Instructions
 
-You are working on the **Camunda 8 Self-Managed Distributions** repository. It hosts Docker Compose configurations for all actively supported Camunda 8 releases (8.4–8.10), along with Playwright E2E tests and CI/CD automation.
+You are working on the **Camunda 8 Self-Managed Distributions** repository. It hosts Docker Compose configurations for all actively supported Camunda 8 releases (8.4–8.11), along with Playwright E2E tests and CI/CD automation.
 
 ## Critical Rules
 

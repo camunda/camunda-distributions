@@ -29,6 +29,12 @@ Elasticsearch is no longer bundled in the lightweight Docker Compose file for 8.
   ELASTICSEARCH_CLUSTER_NAME=elasticsearch
   ```
 
+## Changes at 8.11
+
+- `docker-compose-full.yaml` runs Elasticsearch 9. Camunda 8.11 uses the Elasticsearch 9 Java client, which Elasticsearch 8 rejects.
+- Management Identity has no 8.11 release. The full and standalone Hub setups run Management Identity 8.10, like the 8.11 Helm chart.
+- Until Camunda 8.11.0 is released, `camunda-8.11` tracks the latest 8.11 alpha, and its `docker-compose-8.11` release is a GitHub pre-release.
+
 ## Secondary Storage (8.10+)
 
 The Orchestration container mounts `configuration/<file>.yaml` as its application config. Set `ORCHESTRATION_CONFIG_FILE` in `.env` to switch backends:
