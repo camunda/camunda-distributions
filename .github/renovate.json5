@@ -11,6 +11,12 @@
   ],
   packageRules: [
     {
+      description: "Camunda image updates on any day, not only on the days of the shared preset schedule",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["camunda/**"],
+      schedule: [],
+    },
+    {
       description: "Pause HashiCorp updates while the release key compromise is unconfirmed",
       matchPackageNames: ["hashicorp/**"],
       enabled: false,
