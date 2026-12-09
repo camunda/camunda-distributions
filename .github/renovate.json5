@@ -13,7 +13,13 @@
     {
       description: "Camunda image updates on any day, not only on the days of the shared preset schedule",
       matchDatasources: ["docker"],
-      matchPackageNames: ["camunda/**"],
+      matchPackageNames: [
+        "camunda/**",
+        "docker.io/camunda/**",
+        "ghcr.io/camunda/**",
+        "registry.camunda.cloud/**",
+        "!registry.camunda.cloud/vendor-ee/**",
+      ],
       schedule: [],
     },
     {
