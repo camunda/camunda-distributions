@@ -66,6 +66,7 @@
     {
       groupName: "camunda-docker-compose-8.9",
       addLabels: ["version/8.9", "deps/docker-compose"],
+      matchDatasources: ["docker"],
       matchFileNames: ["docker-compose/versions/camunda-8.9/**"],
       // Allows only patch and alpha, but no -rc (e.g., 8.7.0, 8.7.0-alpha3, but no 8.7.0-alpha3-rc1).
       "allowedVersions": "/^8\\.9\\.\\d+(-alpha[0-9]*)?$/"
@@ -81,15 +82,6 @@
       datasourceTemplate: "docker",
       matchStrings: [
         "# renovate: datasource=docker depName=(?<depName>[^\\s]+?)(?: (lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s*?(\\S+)=(?<currentValue>\\S+)",
-      ],
-      versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}",
-    },
-    {
-      customType: "regex",
-      managerFilePatterns: ["\\.console/application\\.yaml$"],
-      datasourceTemplate: "docker",
-      matchStrings: [
-        "# renovate: datasource=docker depName=(?<depName>[^\\s]+?)(?: (lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s*version:\\s*\"(?<currentValue>[^\"]+)\"",
       ],
       versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}",
     },

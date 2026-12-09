@@ -3,7 +3,7 @@
   // Keep the order, last item in the array wins.
   // https://docs.renovatebot.com/key-concepts/presets/#how-to-use-presets
   extends: [
-    "config:recommended",
+    "github>camunda/infraex-common-config:default.json5",
     "github>camunda/camunda-distributions//.github/config/renovatebot/renovate-docker-compose.json5",
     "github>camunda/camunda-distributions//.github/config/renovatebot/renovate-github-actions.json5",
     "github>camunda/camunda-distributions//.github/config/renovatebot/renovate-main.json5",
@@ -11,15 +11,16 @@
   ],
   packageRules: [
     {
-      description: "Pause HashiCorp updates while the release key compromise is unconfirmed",
-      matchPackageNames: ["hashicorp/**"],
-      enabled: false,
-    },
-    {
-      description: "Pause HashiCorp Helm chart updates while the release key compromise is unconfirmed",
-      matchDatasources: ["helm"],
-      matchRegistryUrls: ["https://helm.releases.hashicorp.com"],
-      enabled: false,
+      description: "Camunda image updates on any day, not only on the days of the shared preset schedule",
+      matchDatasources: ["docker"],
+      matchPackageNames: [
+        "camunda/**",
+        "docker.io/camunda/**",
+        "ghcr.io/camunda/**",
+        "registry.camunda.cloud/**",
+        "!registry.camunda.cloud/vendor-ee/**",
+      ],
+      schedule: [],
     },
   ],
 }
