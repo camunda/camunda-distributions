@@ -34,21 +34,17 @@ jobs:
           set -euo pipefail
           for version in $(yq -r '.routineVersions[]' docker-compose/versions/versions.yaml); do
             dir="docker-compose/versions/camunda-${version}"
-            find "${dir}" -maxdepth 1 -type f -name 'docker-compose*.yaml' -exec grep -h -o -E 'image: *[^[:space:]]+' {} + |
-              sed -E 's/^image: *//' |
+            find "${dir}" -maxdepth 1 -type f -name 'docker-compose*.yaml' \
+              -exec docker compose --project-directory "${dir}" -f {} --profile '*' config --images \; |
               grep -v '^camunda/' |
-              while read -r ref; do
-                var="${ref#*\$\{}"
-                var="${var%\}}"
-                value="$(grep -E "^${var}=" "${dir}/.env" | cut -d= -f2-)"
-                echo "${ref%%\$\{*}${value}"
-              done
-          done | sort -u > images.txt
-          cat images.txt
-          echo "images=$(jq -R -s -c 'split("\n") | map(select(length > 0))' images.txt)" >> "$GITHUB_OUTPUT"
+              sort -u |
+              jq -R -c --arg version "${version}" '{image: ., category: ("compose-" + $version + "/" + sub(":[^:/]+$"; ""))}'
+          done | jq -s -c . > images.json
+          cat images.json
+          echo "images=$(cat images.json)" >> "$GITHUB_OUTPUT"
 
   scan:
-    name: Scan ${{ matrix.image }}
+    name: Scan ${{ matrix.category }}
     needs: discover
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -59,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ${{ fromJSON(needs.discover.outputs.images) }}
+        include: ${{ fromJSON(needs.discover.outputs.images) }}
     steps:
       - name: Scan
         uses: docker://aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969
@@ -70,4 +66,4 @@ jobs:
         uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: trivy.sarif
-          category: compose-${{ matrix.image }}
+          category: ${{ matrix.category }}
