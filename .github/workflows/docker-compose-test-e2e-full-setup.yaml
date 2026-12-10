@@ -131,6 +131,25 @@ jobs:
             e2e-test-enabled: true
             e2e-test-directory: "docker-compose/versions/camunda-8.10/tests"
             e2e-test-args: "hub_login.spec.ts"
+          # Camunda 8.11
+          - name: Camunda 8.11
+            camunda-version: "8.11"
+            main-compose-args: "-f docker-compose.yaml"
+            e2e-test-enabled: true
+            e2e-test-directory: "docker-compose/versions/camunda-8.11/tests-lightweight"
+            timeout-minutes: 45
+          - name: Camunda 8.11 - Full Stack
+            camunda-version: "8.11"
+            main-compose-args: "-f docker-compose-full.yaml"
+            e2e-test-enabled: true
+            e2e-test-directory: "docker-compose/versions/camunda-8.11/tests"
+            timeout-minutes: 45
+          - name: Camunda 8.11 - Hub Standalone
+            camunda-version: "8.11"
+            main-compose-args: "-f docker-compose-hub.yaml"
+            e2e-test-enabled: true
+            e2e-test-directory: "docker-compose/versions/camunda-8.11/tests"
+            e2e-test-args: "hub_login.spec.ts"
         exclude: ${{ fromJson(needs.init.outputs.unchanged-versions) }}
     uses: ./.github/workflows/docker-compose-test-e2e-template.yaml
     secrets: inherit

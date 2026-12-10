@@ -21,9 +21,15 @@ Released Camunda versions:
 
 Camunda `8.10` includes the same compose layouts as `8.9`, but Elasticsearch is no longer bundled and must be provided externally where needed.
 
+Upcoming Camunda version (alpha, for testing only):
+
+- [Camunda 8.11](./versions/camunda-8.11)
+
+Camunda `8.11` tracks the latest 8.11 alpha until 8.11.0 is released. Its `docker-compose-8.11` release is a GitHub pre-release until then.
+
 ## Keycloak Image Migration
 
-Camunda 8.7–8.10 use the Camunda-maintained, Quay-based Keycloak image. If you previously started one of these versions with the Bitnami Legacy image, remove its existing volumes before starting the updated configuration:
+Camunda 8.7–8.11 use the Camunda-maintained, Quay-based Keycloak image. If you previously started one of these versions with the Bitnami Legacy image, remove its existing volumes before starting the updated configuration:
 
 ```bash
 docker compose -f <compose-file> down -v --remove-orphans

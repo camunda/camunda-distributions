@@ -9,7 +9,7 @@ title: CI/CD Workflows
 ```
 docker-compose/
   versions/
-    camunda-8.4/ … camunda-8.10/   # Per-version compose configs
+    camunda-8.4/ … camunda-8.11/   # Per-version compose configs
   test/
     e2e/                            # Shared Playwright tests (used by 8.7)
 
@@ -49,7 +49,7 @@ Reusable workflow called by the full-setup. Steps:
 5. Run `npx playwright test` with configured args.
 6. Upload HTML report as artifact (30-day retention).
 
-Job timeout defaults to 30 minutes. The 8.8–8.10 full-stack and lightweight entries use 45 minutes to leave room for container startup, long connector and webhook flows, and CI retries.
+Job timeout defaults to 30 minutes. The 8.8–8.11 full-stack and lightweight entries use 45 minutes to leave room for container startup, long connector and webhook flows, and CI retries.
 
 Playwright uses two retries and one worker in CI. Shared and full-stack suites launch the Chrome channel; lightweight suites launch Playwright Chromium.
 
@@ -59,7 +59,8 @@ Triggers on push to `main` touching `docker-compose/versions/**`, or manual `wor
 
 - Rolling release model: each Camunda minor version has exactly one release artifact (no versioned tags).
 - **init job**: Generates changed-versions matrix (or all versions if `release-all=true`).
-- **exec job**: `max-parallel: 1` — releases versions sequentially in order (8.4 → 8.10).
+- **exec job**: `max-parallel: 1` — releases versions sequentially in order (8.4 → 8.11).
+- A release is marked as a pre-release when a `CAMUNDA*_VERSION` in the version's `.env` is an alpha, so an upcoming minor never becomes the repository's latest release. The flag clears once the `.env` holds the GA versions.
 - Uses HashiCorp Vault for Docker registry credentials (DockerHub + `registry.camunda.cloud`).
 
 ### `generate-versions-matrix` Action
