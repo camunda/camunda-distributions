@@ -39,25 +39,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Detect E2E-relevant changes
-        id: changes
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: |
-            e2e:
-              - docker-compose/versions/**
-              - docker-compose/test/e2e/**
-              - .github/workflows/docker-compose-test-e2e-template.yaml
-              - .github/workflows/docker-compose-test-e2e-full-setup.yaml
-              - .github/actions/**
-
       - name: Post gate status
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        env:
-          E2E: ${{ steps.changes.outputs.e2e }}
         with:
           script: |
-            const e2e = process.env.E2E === 'true';
+            const prefixes = [
+              'docker-compose/versions/',
+              'docker-compose/test/e2e/',
+              '.github/actions/',
+            ];
+            const files = [
+              '.github/workflows/docker-compose-test-e2e-template.yaml',
+              '.github/workflows/docker-compose-test-e2e-full-setup.yaml',
+            ];
+            const changed = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+            const e2e = changed.some(({ filename, previous_filename }) =>
+              [filename, previous_filename].some((f) =>
+                f && (files.includes(f) || prefixes.some((p) => f.startsWith(p)))));
             await github.rest.repos.createCommitStatus({
               owner: context.repo.owner,
               repo: context.repo.repo,

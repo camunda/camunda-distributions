@@ -9,6 +9,7 @@ You are working on the **Camunda 8 Self-Managed Distributions** repository. It h
 - ALWAYS open a GitHub issue before submitting a PR (required by contributing guidelines).
 - ALWAYS use Conventional Commits for PR titles and commit messages.
 - NEVER create a PR that touches multiple Camunda versions unless the change is truly cross-cutting (e.g., a shared workflow fix).
+- NEVER add a third-party GitHub Action. `uses:` accepts only `actions/*`, `github/*`, `camunda/*` and local `./` actions. Use a `camunda/*` composite, then an `actions/*` action, then a `run:` step with a pinned, checksum-verified CLI.
 - NEVER create merge commits. Use `git rebase origin/main` to update branches.
 
 ## Quick Start

@@ -67,7 +67,7 @@ Triggers on push to `main` touching `docker-compose/versions/**`, or manual `wor
 
 Located in `.github/actions/generate-versions-matrix/`.
 
-- Compares changed files against `docker-compose/versions/camunda-8.*` paths.
+- Compares changed files (from the local `changed-files` action, a `git diff` against the base commit) against `docker-compose/versions/camunda-8.*` paths.
 - Outputs `unchanged` (JSON array of matrix excludes) and `should-run` (bool).
 - Used by both test and release workflows to skip unaffected versions on PRs.
 
@@ -82,7 +82,8 @@ Configured via `.github/renovate.json5` and per-component overrides in `.github/
 
 ## Conventions
 
-- All secrets via HashiCorp Vault — no GitHub Secrets, no hardcoded values.
+- All secrets via HashiCorp Vault (`camunda/infraex-common-config/.github/actions/vault-secrets`) — no GitHub Secrets, no hardcoded values.
+- No third-party GitHub Actions. `uses:` accepts only `actions/*`, `github/*`, `camunda/*` and local `./` actions. Replace anything else with a `camunda/*` composite, an `actions/*` action, or a `run:` step that uses the tool CLI pinned to a version, verified by checksum and tracked by a `# renovate:` annotation.
 - Reusable workflows (`*-template.yaml`) are called via `uses:` with `secrets: inherit`.
 - Artifact retention: 30 days for Playwright HTML reports.
 - `cancel-in-progress: true` on all workflow concurrency groups.
