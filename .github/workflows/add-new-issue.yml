@@ -21,7 +21,7 @@ jobs:
 
       - name: Import Secrets
         id: secrets
-        uses: camunda/infraex-common-config/.github/actions/vault-secrets@dd1a350bfffc6203b9b96888de003db434d85f76 # feat/vault-secrets-composite (camunda/infraex-common-config#689)
+        uses: camunda/infraex-common-config/.github/actions/vault-secrets@94273d0112e7619a4cbda045b4d48a5610082f10 # feat/vault-secrets-composite (camunda/infraex-common-config#689)
         with:
           url: ${{ secrets.VAULT_ADDR }}
           role: ${{ secrets.VAULT_JWT_ROLE }}
