@@ -50,7 +50,7 @@ jobs:
           go-version-file: scripts/notify-pr-activity/go.mod
 
       - name: Import Vault secrets
-        uses: camunda/infraex-common-config/.github/actions/vault-secrets@06d2e7bc9c2d1c119441b2b8fd07092e9c93e873 # feat/vault-secrets-composite (camunda/infraex-common-config#689)
+        uses: camunda/infraex-common-config/.github/actions/vault-secrets@cf0cf335977ced8d1401e168497e74289e8a552e # feat/vault-secrets-composite (camunda/infraex-common-config#689)
         id: vault-secrets
         with:
           url: ${{ secrets.VAULT_ADDR }}
