@@ -1,0 +1,30 @@
+name: Changed files
+description: List the files changed by the pull request or the push. Needs a checkout with credentials.
+
+outputs:
+  files:
+    description: Changed file paths, one per line.
+    value: ${{ steps.list.outputs.files }}
+
+runs:
+  using: composite
+  steps:
+    - name: List changed files
+      id: list
+      shell: bash
+      env:
+        PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        PUSH_BEFORE_SHA: ${{ github.event.before }}
+      run: |
+        set -euo pipefail
+        base="${PR_BASE_SHA:-${PUSH_BEFORE_SHA:-}}"
+        if [[ -z "${base//0/}" ]] || ! git fetch --no-tags --depth=1 origin "${base}"; then
+          # No usable base (manual run, new branch, rewritten history): compare with the parent commit.
+          git fetch --no-tags --deepen=1
+          base=HEAD^
+        fi
+        {
+          echo "files<<EOF_FILES"
+          git diff --name-only "${base}" HEAD
+          echo "EOF_FILES"
+        } >> "${GITHUB_OUTPUT}"

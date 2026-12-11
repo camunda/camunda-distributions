@@ -21,17 +21,15 @@ jobs:
 
       - name: Import Secrets
         id: secrets
-        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
+        uses: camunda/infraex-common-config/.github/actions/vault-secrets@06d2e7bc9c2d1c119441b2b8fd07092e9c93e873 # feat/vault-secrets-composite (camunda/infraex-common-config#689)
         with:
           url: ${{ secrets.VAULT_ADDR }}
-          method: jwt
           role: ${{ secrets.VAULT_JWT_ROLE }}
           path: ${{ secrets.VAULT_JWT_PATH }}
-          jwtGithubAudience: ${{ secrets.VAULT_JWT_AUDIENCE }}
+          jwt_audience: ${{ secrets.VAULT_JWT_AUDIENCE }}
           secrets: |
             secret/data/products/distribution/ci GH_APP_ID_DISTRO_CI;
             secret/data/products/distribution/ci GH_APP_PRIVATE_KEY_DISTRO_CI;
-          exportEnv: true
 
       - name: Generate GitHub token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0

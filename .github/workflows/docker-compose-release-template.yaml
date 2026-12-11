@@ -50,7 +50,16 @@ jobs:
       #
       # Security signature.
       - name: Install Cosign CLI
-        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        env:
+          # renovate: datasource=github-releases depName=sigstore/cosign
+          COSIGN_VERSION: "v3.1.5"
+        run: |
+          set -euo pipefail
+          base="https://github.com/sigstore/cosign/releases/download/${COSIGN_VERSION}"
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/cosign-linux-amd64" "${base}/cosign-linux-amd64"
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/cosign_checksums.txt" "${base}/cosign_checksums.txt"
+          (cd "${RUNNER_TEMP}" && grep ' cosign-linux-amd64$' cosign_checksums.txt | sha256sum --check --strict)
+          sudo install -m 0755 "${RUNNER_TEMP}/cosign-linux-amd64" /usr/local/bin/cosign
       - name: Sign Helm chart with Cosign
         run: |
           cosign sign-blob -y ${{ env.DOCKER_COMPOSE_NAME }}.zip \
@@ -99,14 +108,13 @@ jobs:
       - name: Import the distro-ci App key from Vault
         if: github.event_name != 'pull_request'
         id: secrets
-        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
+        uses: camunda/infraex-common-config/.github/actions/vault-secrets@06d2e7bc9c2d1c119441b2b8fd07092e9c93e873 # feat/vault-secrets-composite (camunda/infraex-common-config#689)
         with:
           url: ${{ secrets.VAULT_ADDR }}
-          method: jwt
           role: ${{ secrets.VAULT_JWT_ROLE }}
           path: ${{ secrets.VAULT_JWT_PATH }}
-          jwtGithubAudience: ${{ secrets.VAULT_JWT_AUDIENCE }}
-          exportEnv: false
+          jwt_audience: ${{ secrets.VAULT_JWT_AUDIENCE }}
+          export_env: "false"
           secrets: |
             secret/data/products/distribution/ci GH_APP_ID_DISTRO_CI;
             secret/data/products/distribution/ci GH_APP_PRIVATE_KEY_DISTRO_CI;
@@ -115,8 +123,8 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          app-id: ${{ steps.secrets.outputs.GH_APP_ID_DISTRO_CI }}
-          private-key: ${{ steps.secrets.outputs.GH_APP_PRIVATE_KEY_DISTRO_CI }}
+          app-id: ${{ fromJSON(steps.secrets.outputs.secrets).GH_APP_ID_DISTRO_CI }}
+          private-key: ${{ fromJSON(steps.secrets.outputs.secrets).GH_APP_PRIVATE_KEY_DISTRO_CI }}
           permission-contents: write
       - name: Clean up old release
         if: github.event_name != 'pull_request'
@@ -134,17 +142,16 @@ jobs:
       - name: Release on GitHub
         if: github.event_name != 'pull_request'
         id: gh-release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          name: ${{ env.DOCKER_COMPOSE_NAME }}
-          tag_name: ${{ env.DOCKER_COMPOSE_NAME }}
-          body_path: RELEASE-NOTES.md
-          draft: false
-          prerelease: ${{ steps.release-notes.outputs.prerelease }}
-          files: |
-            ${{ env.DOCKER_COMPOSE_NAME }}.zip
-            ${{ env.DOCKER_COMPOSE_NAME }}.cosign.bundle
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PRERELEASE: ${{ steps.release-notes.outputs.prerelease }}
+        run: |
+          latest=()
+          [[ "${PRERELEASE}" == "true" ]] || latest=(--latest=true)
+          url="$(gh release create "${DOCKER_COMPOSE_NAME}" --repo "${GITHUB_REPOSITORY}" \
+            --title "${DOCKER_COMPOSE_NAME}" --notes-file RELEASE-NOTES.md --prerelease="${PRERELEASE}" "${latest[@]}" \
+            "${DOCKER_COMPOSE_NAME}.zip" "${DOCKER_COMPOSE_NAME}.cosign.bundle")"
+          echo "url=${url}" >> "${GITHUB_OUTPUT}"
       - name: Add release URL to workflow summary
         if: github.event_name != 'pull_request'
         run: |

@@ -25,7 +25,9 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
     - name: Validate renovate config
-      uses: docker://renovate/renovate:latest@sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4
-      with:
-        entrypoint: bash
-        args: -c "renovate-config-validator .github/renovate.json5 .github/config/renovatebot/*"
+      env:
+        # renovate: datasource=docker depName=renovate/renovate versioning=docker
+        RENOVATE_IMAGE: "renovate/renovate:latest@sha256:b67ab160f2a7644924de421240ab488f04d827b8fd2ebe56b5c0043755026bf4"
+      run: |
+        docker run --rm --volume "${GITHUB_WORKSPACE}:/work" --workdir /work --entrypoint bash "${RENOVATE_IMAGE}" \
+          -c "renovate-config-validator .github/renovate.json5 .github/config/renovatebot/*"
