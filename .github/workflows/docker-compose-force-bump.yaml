@@ -23,7 +23,7 @@ on:
         type: string
         required: true
       reason:
-        description: "Free-text reason shown in the run name and the Slack alert (e.g. 'C8Run RC 8.8.29 preflight')."
+        description: "Free-text reason shown in the run name and the Slack report (e.g. 'C8Run RC 8.8.29 preflight')."
         type: string
         required: false
         default: "manual force bump"
@@ -63,7 +63,6 @@ jobs:
           secrets: |
             secret/data/products/distribution/ci GH_APP_ID_DISTRO_CI;
             secret/data/products/distribution/ci GH_APP_PRIVATE_KEY_DISTRO_CI;
-            secret/data/products/distribution/ci SLACK_DISTRO_BOT_WEBHOOK;
 
       # Owns the branch push, the PR and the merge: a GITHUB_TOKEN-opened PR parks its checks at
       # action_required, and the app-attributed merge push is what triggers the rolling release.
@@ -201,20 +200,37 @@ jobs:
             sleep 30
           done
 
-      - name: Alert the distribution channel
+      - name: Import Vault secrets for the force-bump report
+        id: vault-report
         if: steps.author.outputs.changed == 'true'
+        continue-on-error: true
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
+        with:
+          url: ${{ secrets.VAULT_ADDR }}
+          method: jwt
+          role: ${{ secrets.VAULT_JWT_ROLE }}
+          path: ${{ secrets.VAULT_JWT_PATH }}
+          jwtGithubAudience: ${{ secrets.VAULT_JWT_AUDIENCE }}
+          exportEnv: false
+          secrets: |
+            secret/data/products/smx/ci/slack SLACK_BOT_TOKEN;
+
+      - name: Report the force bump to the SMX reports channel
+        if: steps.author.outputs.changed == 'true'
+        continue-on-error: true
         uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
-          webhook: ${{ steps.secrets.outputs.SLACK_DISTRO_BOT_WEBHOOK }}
-          webhook-type: incoming-webhook
+          method: chat.postMessage
+          token: ${{ steps.vault-report.outputs.SLACK_BOT_TOKEN }}
           payload: |
+            channel: C03RPUX701W
+            text: "Docker Compose camunda-${{ inputs.minor }} was force-bumped."
             blocks:
               - type: section
                 text:
                   type: mrkdwn
                   text: |
-                    <!subteam^S0CEY294VGC> :rotating_light:
-                    *Docker Compose `camunda-${{ inputs.minor }}` was force-bumped* (bypassing the normal Renovate flow).
+                    :white_check_mark: *Docker Compose `camunda-${{ inputs.minor }}` was force-bumped* (bypassing the normal Renovate flow).
                     *Reason:* ${{ inputs.reason }}
                     The rolling `docker-compose-${{ inputs.minor }}` release is being rebuilt at these versions:
                     ```
