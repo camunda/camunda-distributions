@@ -51,6 +51,37 @@ func TestBuildMessageOpened(t *testing.T) {
 	}
 }
 
+func TestBuildMessageEscapesFields(t *testing.T) {
+	cases := []struct {
+		name, action, merged, title, want string
+	}{
+		{"opened", "opened", "false", "<!channel> & <@U123>", ":arrow_heading_up: [example] PR opened · by @&lt;!here&gt;&amp; · review: @&lt;!channel&gt;&amp; · +1/-0 — <https://github.com/camunda/example/pull/123|#123 &lt;!channel&gt; &amp; &lt;@U123&gt;>"},
+		{"ready", "ready_for_review", "false", "Already &lt;encoded&gt;", ":arrow_heading_up: [example] PR opened · by @&lt;!here&gt;&amp; · review: @&lt;!channel&gt;&amp; · +1/-0 — <https://github.com/camunda/example/pull/123|#123 Already &amp;lt;encoded&amp;gt;>"},
+		{"merged", "closed", "true", `Quote " & >`, `:tada: [example] PR merged after 4h · by @&lt;!here&gt;&amp; · merged by @&lt;@U123&gt;&amp; — <https://github.com/camunda/example/pull/123|#123 Quote " &amp; &gt;>`},
+		{"closed", "closed", "false", "<!here>", ":x: [example] PR closed without merge · by @&lt;!here&gt;&amp; — <https://github.com/camunda/example/pull/123|#123 &lt;!here&gt;>"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			setCommonEnv(t)
+			t.Setenv("PR_REPO", "example")
+			t.Setenv("PR_URL", "https://github.com/camunda/example/pull/123")
+			t.Setenv("GH_ACTION", c.action)
+			t.Setenv("PR_MERGED", c.merged)
+			t.Setenv("PR_TITLE", c.title)
+			t.Setenv("PR_AUTHOR", "<!here>&")
+			t.Setenv("PR_REVIEWERS_JSON", `[{"login":"<!channel>&"}]`)
+			t.Setenv("PR_MERGED_BY", "<@U123>&")
+			t.Setenv("PR_ADDITIONS", "1")
+			t.Setenv("PR_DELETIONS", "0")
+			t.Setenv("PR_CREATED_AT", "2025-01-01T10:00:00Z")
+			t.Setenv("PR_MERGED_AT", "2025-01-01T14:00:00Z")
+			if got := buildMessage(); got != c.want {
+				t.Errorf("got %q, want %q", got, c.want)
+			}
+		})
+	}
+}
+
 func TestBuildMessageOpenedNoReviewers(t *testing.T) {
 	setCommonEnv(t)
 	t.Setenv("GH_ACTION", "opened")
