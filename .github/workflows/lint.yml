@@ -22,7 +22,7 @@ jobs:
         permissions:
             contents: read
             id-token: write # Vault OIDC login for the auto-fix job
-        uses: camunda/infraex-common-config/.github/workflows/lint-global.yml@85edbf6e53b7af086d25b705be7192142c06ab35 # 3.0.24
+        uses: camunda/infraex-common-config/.github/workflows/lint-global.yml@dd458df3635e45f5b1d007877bb004d467858952 # 3.0.26
         secrets:
             VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
             VAULT_JWT_PATH: ${{ secrets.VAULT_JWT_PATH }}

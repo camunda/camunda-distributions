@@ -19,7 +19,7 @@ jobs:
             packages: read # pull the crev image from GHCR
             pull-requests: write # post the review
             statuses: write # crev/escalation status
-        uses: camunda/infraex-common-config/.github/workflows/crev-review-global.yml@85edbf6e53b7af086d25b705be7192142c06ab35 # 3.0.24
+        uses: camunda/infraex-common-config/.github/workflows/crev-review-global.yml@dd458df3635e45f5b1d007877bb004d467858952 # 3.0.26
         with:
             model: deepseek/deepseek-v4.1-flash
             verifier-model: z-ai/glm-5.3
