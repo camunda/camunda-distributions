@@ -61,15 +61,21 @@ Use `STATE.md` (repo root, gitignored) to persist session context across convers
 
 ## Companion PRs
 
-- **Backports:** the backport action was removed. Versions live in
-  directories on `main` (`docker-compose/versions/camunda-X.Y/`), not in release branches. When a PR changes one
-  version and the change applies to other supported versions, open the
-  backport PR(s) in the same session, right away, without waiting for the
-  merge. Each backport targets `main` and applies the change to one other
-  version directory. Open one PR per version, link it to the original PR, and
-  review it in the same context as the original.
-- **Docs:** when a PR changes user-visible behavior, configuration, values, or
+- **Backports:** backports are manual. Versions live in directories on
+  `main` (`docker-compose/versions/camunda-X.Y/`), not in release branches.
+  When a PR changes one version and the change applies to other target
+  versions (below), open
+  the backport PR(s) in the same session, without waiting for the merge. Each
+  backport targets `main` and applies the change to one other version
+  directory. Open one PR per version, link it to the original PR, and review
+  it in the same context as the original. Companion PRs reuse the issue of
+  the original PR: do not open a new issue for each one.
+  Target versions follow the [Camunda 8 release policy](https://docs.camunda.io/docs/reference/announcements-release-notes/release-policy/):
+  by default the three supported minors (today 8.10, 8.9, 8.8). Include 8.7
+  and 8.6 only while they are under extended support (ESUP). Check that page
+  before each backport: it is the source of truth.
+- **Docs:** when a PR changes user-visible behavior, configuration, or
   procedures, also open the matching PR in
   [camunda/camunda-docs](https://github.com/camunda/camunda-docs) (correct
   versioned folders) and cross-link both PRs.
-- If no backport or docs PR is needed, state why in one line in the PR body.
+- If no backport or docs change is needed, state why in one line in the PR body.
