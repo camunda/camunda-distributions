@@ -27,6 +27,8 @@ import (
 
 const timeLayout = time.RFC3339
 
+var slackEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
+
 type slackBlock struct {
 	Type string    `json:"type"`
 	Text slackText `json:"text"`
@@ -80,7 +82,7 @@ func parseReviewers(raw string) string {
 	}
 	names := make([]string, 0, len(users))
 	for _, u := range users {
-		names = append(names, "@"+u.Login)
+		names = append(names, "@"+slackEscaper.Replace(u.Login))
 	}
 	return strings.Join(names, ", ")
 }
@@ -90,9 +92,9 @@ func buildMessage() string {
 	repo := shortRepo(mustEnv("PR_REPO"))
 	prURL := mustEnv("PR_URL")
 	prNum := "#" + mustEnv("PR_NUMBER")
-	prTitle := mustEnv("PR_TITLE")
+	prTitle := slackEscaper.Replace(mustEnv("PR_TITLE"))
 	authorLogin := mustEnv("PR_AUTHOR")
-	author := "@" + authorLogin
+	author := "@" + slackEscaper.Replace(authorLogin)
 
 	link := fmt.Sprintf("<%s|%s %s>", prURL, prNum, prTitle)
 
@@ -118,7 +120,7 @@ func buildMessage() string {
 			}
 			mergedByText := ""
 			if mergedBy := os.Getenv("PR_MERGED_BY"); mergedBy != "" && mergedBy != authorLogin {
-				mergedByText = " · merged by @" + mergedBy
+				mergedByText = " · merged by @" + slackEscaper.Replace(mergedBy)
 			}
 			return fmt.Sprintf(":tada: [%s] PR merged after %s · by %s%s — %s",
 				repo, duration, author, mergedByText, link)
