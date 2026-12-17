@@ -54,11 +54,11 @@ jobs:
         id: vault-secrets
         with:
           url: ${{ secrets.VAULT_ADDR }}
-          role: ${{ secrets.VAULT_JWT_ROLE }}
+          role: github-actions-smx-ci
           path: ${{ secrets.VAULT_JWT_PATH }}
           jwt_audience: ${{ secrets.VAULT_JWT_AUDIENCE }}
           secrets: |
-            secret/data/products/distribution/ci SLACK_DISTRO_BOT_WEBHOOK_GH;
+            secret/data/products/smx/ci/slack-webhooks SLACK_DISTRO_BOT_WEBHOOK_GH;
 
       - name: Send Slack notification
         continue-on-error: true

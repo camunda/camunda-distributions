@@ -111,13 +111,13 @@ jobs:
         uses: camunda/infraex-common-config/.github/actions/vault-secrets@dd458df3635e45f5b1d007877bb004d467858952 # 3.0.26
         with:
           url: ${{ secrets.VAULT_ADDR }}
-          role: ${{ secrets.VAULT_JWT_ROLE }}
+          role: github-actions-smx-ci
           path: ${{ secrets.VAULT_JWT_PATH }}
           jwt_audience: ${{ secrets.VAULT_JWT_AUDIENCE }}
           export_env: "false"
           secrets: |
-            secret/data/products/distribution/ci GH_APP_ID_DISTRO_CI;
-            secret/data/products/distribution/ci GH_APP_PRIVATE_KEY_DISTRO_CI;
+            secret/data/products/smx/ci/github-app-distro-ci GH_APP_ID_DISTRO_CI;
+            secret/data/products/smx/ci/github-app-distro-ci GH_APP_PRIVATE_KEY_DISTRO_CI;
       - name: Generate the release token
         if: github.event_name != 'pull_request'
         id: app-token
