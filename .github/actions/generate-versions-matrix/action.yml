@@ -26,14 +26,12 @@ runs:
   steps:
     - name: Get changed dirs
       id: changed-files
-      uses: tj-actions/changed-files@24d32ffd492484c1d75e0c0b894501ddb9d30d62 # v47
-      with:
-        dir_names: "true"
+      uses: ./.github/actions/changed-files
     - name: Generate matrix
       shell: bash
       id: get-versions
       env:
-        ALL_CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
+        ALL_CHANGED_FILES: ${{ steps.changed-files.outputs.files }}
         CHANGED_VERSIONS: ${{ inputs.changed-versions }}
         UNCHANGED_VERSIONS_TMP_FILE: unchanged_versions.txt
         CHANGED_VERSIONS_TMP_FILE: changed_versions.txt

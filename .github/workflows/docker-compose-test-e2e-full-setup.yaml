@@ -25,18 +25,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Detect shared CI changes
         id: ci-changes
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: |
-            ci:
-              - .github/workflows/docker-compose-test-e2e-template.yaml
-              - .github/workflows/docker-compose-test-e2e-full-setup.yaml
-              - .github/actions/**
-            shared-tests:
-              - docker-compose/test/e2e/**
+        uses: ./.github/actions/changed-files
+      - name: Match shared CI and shared test paths
+        id: ci-filter
+        env:
+          CHANGED_FILES: ${{ steps.ci-changes.outputs.files }}
+        run: |
+          grep -qE '^(\.github/workflows/docker-compose-test-e2e-(template|full-setup)\.yaml|\.github/actions/.*)$' <<< "${CHANGED_FILES}" && ci=true || ci=false
+          grep -q '^docker-compose/test/e2e/' <<< "${CHANGED_FILES}" && shared=true || shared=false
+          echo "ci=${ci}" | tee -a "$GITHUB_OUTPUT"
+          echo "shared-tests=${shared}" | tee -a "$GITHUB_OUTPUT"
       - name: Find versions that run the shared tests
         id: shared-tests
-        if: steps.ci-changes.outputs.shared-tests == 'true'
+        if: steps.ci-filter.outputs.shared-tests == 'true'
         run: |
           versions="$(yq -r '[.jobs.exec.strategy.matrix.versions[]
             | select(.e2e-test-enabled and (.e2e-test-directory // "docker-compose/test/e2e") == "docker-compose/test/e2e")
@@ -47,7 +48,7 @@ jobs:
         uses: ./.github/actions/generate-versions-matrix
         with:
           versions-path: "docker-compose/versions/camunda-8.*"
-          reset-versions: ${{ steps.ci-changes.outputs.ci }}
+          reset-versions: ${{ steps.ci-filter.outputs.ci }}
           changed-versions: ${{ steps.shared-tests.outputs.versions }}
     outputs:
       should-run: ${{ steps.generate-versions-matrix.outputs.should-run }}

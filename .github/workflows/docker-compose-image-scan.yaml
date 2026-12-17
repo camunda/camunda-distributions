@@ -58,9 +58,13 @@ jobs:
         include: ${{ fromJSON(needs.discover.outputs.images) }}
     steps:
       - name: Scan
-        uses: docker://aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
-        with:
-          args: image --severity CRITICAL,HIGH --scanners vuln --format sarif --output trivy.sarif ${{ matrix.image }}
+        env:
+          # renovate: datasource=docker depName=aquasec/trivy
+          TRIVY_IMAGE: "aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+          SCAN_IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm --volume "${GITHUB_WORKSPACE}:/work" --workdir /work "${TRIVY_IMAGE}" \
+            image --severity CRITICAL,HIGH --scanners vuln --format sarif --output trivy.sarif "${SCAN_IMAGE}"
 
       - name: Upload SARIF
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
