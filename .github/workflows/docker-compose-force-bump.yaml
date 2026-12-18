@@ -62,7 +62,7 @@ jobs:
           secrets: |
             secret/data/products/smx/ci/github-app-distro-ci GH_APP_ID_DISTRO_CI;
             secret/data/products/smx/ci/github-app-distro-ci GH_APP_PRIVATE_KEY_DISTRO_CI;
-            secret/data/products/smx/ci/slack-webhooks SLACK_DISTRO_BOT_WEBHOOK;
+            secret/data/products/smx/ci/slack SLACK_BOT_TOKEN;
 
       # Owns the branch push, the PR and the merge: a GITHUB_TOKEN-opened PR parks its checks at
       # action_required, and the app-attributed merge push is what triggers the rolling release.
@@ -203,7 +203,7 @@ jobs:
       - name: Alert the distribution channel
         if: steps.author.outputs.changed == 'true'
         env:
-          SLACK_WEBHOOK: ${{ fromJSON(steps.secrets.outputs.secrets).SLACK_DISTRO_BOT_WEBHOOK }}
+          SLACK_BOT_TOKEN: ${{ fromJSON(steps.secrets.outputs.secrets).SLACK_BOT_TOKEN }}
           MINOR: ${{ inputs.minor }}
           REASON: ${{ inputs.reason }}
           COMPONENT_VERSIONS: ${{ inputs.componentVersions }}
@@ -220,5 +220,6 @@ jobs:
           Triggered by <${RUN_URL}|this run>.
           EOF
           )"
-          jq -n --arg text "${text}" '{blocks: [{type: "section", text: {type: "mrkdwn", text: $text}}]}' \
-            | curl -fsS -X POST -H 'Content-type: application/json' --data @- "${SLACK_WEBHOOK}"
+          jq -n --arg text "${text}" '{channel: "C076N4G1162", blocks: [{type: "section", text: {type: "mrkdwn", text: $text}}]}' \
+            | curl -fsS -X POST -H 'Content-type: application/json' -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" --data @- https://slack.com/api/chat.postMessage \
+            | jq -e 'if .ok then true else error(.error) end'
