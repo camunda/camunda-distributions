@@ -7,6 +7,14 @@
       matchFileNames: ["docker-compose/versions/**"],
       matchUpdateTypes: ["minor", "major"],
     },
+    // Keycloak fixes are published only on the latest minor line.
+    {
+      enabled: true,
+      matchFileNames: ["docker-compose/versions/**"],
+      matchPackageNames: ["camunda/keycloak", "docker.io/camunda/keycloak"],
+      matchUpdateTypes: ["minor"],
+      additionalBranchPrefix: "{{parentDir}}-",
+    },
     // Disable unsupported Camunda versions.
     {
       enabled: false,
@@ -68,6 +76,8 @@
       addLabels: ["version/8.9", "deps/docker-compose"],
       matchDatasources: ["docker"],
       matchFileNames: ["docker-compose/versions/camunda-8.9/**"],
+      // Keycloak tags do not follow the Camunda 8.9 version scheme.
+      matchPackageNames: ["!camunda/keycloak", "!docker.io/camunda/keycloak"],
       // Allows only patch and alpha, but no -rc (e.g., 8.7.0, 8.7.0-alpha3, but no 8.7.0-alpha3-rc1).
       "allowedVersions": "/^8\\.9\\.\\d+(-alpha[0-9]*)?$/"
     },
