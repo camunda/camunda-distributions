@@ -52,7 +52,7 @@ jobs:
 
       - name: Import Secrets
         id: secrets
-        uses: camunda/infraex-common-config/.github/actions/vault-secrets@dd458df3635e45f5b1d007877bb004d467858952 # 3.0.26
+        uses: camunda/infraex-common-config/.github/actions/vault-secrets@a8235013b841108b1466013d3451e60a0fcdd83c # 3.0.30
         with:
           url: ${{ secrets.VAULT_ADDR }}
           role: github-actions-smx-ci
