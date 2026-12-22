@@ -54,7 +54,7 @@ camunda:
             - name: "Identity"
               id: "identity"
               # renovate: datasource=docker depName=camunda/identity
-              version: "8.9.17"
+              version: "8.9.18"
               url: "http://localhost:8084"
               readiness: "http://identity:8082/actuator/health"
             - name: "Keycloak"
