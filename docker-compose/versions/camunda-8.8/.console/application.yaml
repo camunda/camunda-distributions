@@ -9,7 +9,7 @@ camunda:
         - name: "camunda-platform"
           namespace: "camunda-platform"
           # renovate: datasource=docker depName=camunda/camunda
-          version: "8.8.50"
+          version: "8.8.51"
           tags:
             - "dev"
             - "local"
@@ -24,7 +24,7 @@ camunda:
             - name: "Orchestration Gateway"
               id: "orchestrationGateway"
               # renovate: datasource=docker depName=camunda/camunda
-              version: "8.8.50"
+              version: "8.8.51"
               urls:
                 grpc: "grpc://localhost:26500"
                 http: "http://localhost:8088"
@@ -65,13 +65,13 @@ camunda:
             - name: "WebModeler WebApp"
               id: "webModelerWebApp"
               # renovate: datasource=docker depName=camunda/web-modeler-webapp
-              version: "8.8.29"
+              version: "8.8.30"
               url: "http://localhost:8070"
               readiness: "http://web-modeler-webapp:8071/health/readiness"
             - name: "WebModeler RestAPI"
               id: "webModelerRestAPI"  
               # renovate: datasource=docker depName=camunda/web-modeler-restapi
-              version: "8.8.29"
+              version: "8.8.30"
               url: "http://localhost:8070/api"
               readiness: "http://web-modeler-restapi:8091/health/readiness"
             - name: "Connectors"
