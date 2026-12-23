@@ -47,7 +47,7 @@ camunda:
             - name: "Optimize"
               id: "optimize"
               # renovate: datasource=docker depName=camunda/optimize
-              version: "8.9.31"
+              version: "8.9.32"
               url: "http://localhost:8083"
               readiness: "http://optimize:8090/api/readyz"
               metrics: "http://optimize:8090/actuator/prometheus"
