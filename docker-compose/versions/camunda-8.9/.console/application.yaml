@@ -65,7 +65,7 @@ camunda:
             - name: "WebModeler"
               id: "webModelerWebApp"
               # renovate: datasource=docker depName=camunda/web-modeler-restapi
-              version: "8.9.18"
+              version: "8.9.19"
               url: "http://localhost:8070"
               readiness: "http://web-modeler-restapi:8091/health/readiness"
             - name: "Connectors"
