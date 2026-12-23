@@ -9,7 +9,7 @@ camunda:
         - name: "camunda-platform"
           namespace: "camunda-platform"
           # renovate: datasource=docker depName=camunda/camunda
-          version: "8.9.31"
+          version: "8.9.32"
           tags:
             - "dev"
             - "local"
@@ -24,7 +24,7 @@ camunda:
             - name: "Orchestration"
               id: "orchestration"
               # renovate: datasource=docker depName=camunda/camunda
-              version: "8.9.31"
+              version: "8.9.32"
               urls:
                 grpc: "grpc://orchestration:26500"
                 http: "http://orchestration:8080"
