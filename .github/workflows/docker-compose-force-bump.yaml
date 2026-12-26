@@ -23,7 +23,7 @@ on:
         type: string
         required: true
       reason:
-        description: "Free-text reason shown in the run name and the Slack alert (e.g. 'C8Run RC 8.8.29 preflight')."
+        description: "Free-text reason shown in the run name and the Slack report (e.g. 'C8Run RC 8.8.29 preflight')."
         type: string
         required: false
         default: "manual force bump"
@@ -133,6 +133,7 @@ jobs:
           echo "env_file=${env_file}" >> "$GITHUB_OUTPUT"
 
       - name: Open, approve and merge the bump PR
+        id: merge
         if: steps.author.outputs.changed == 'true'
         env:
           MINOR: ${{ inputs.minor }}
@@ -184,6 +185,7 @@ jobs:
             case "${state}" in
               MERGED)
                 echo "Merged ${pr_url} — docker-compose-${MINOR} rolling release will rebuild."
+                echo "merged=true" >> "$GITHUB_OUTPUT"
                 break
                 ;;
               CLOSED)
@@ -200,8 +202,10 @@ jobs:
             sleep 30
           done
 
-      - name: Alert the distribution channel
-        if: steps.author.outputs.changed == 'true'
+      - name: Report the force bump to the SMX reports channel
+        # The merge step also succeeds when its wait expires with the PR still open.
+        if: steps.merge.outputs.merged == 'true'
+        continue-on-error: true
         env:
           SLACK_BOT_TOKEN: ${{ fromJSON(steps.secrets.outputs.secrets).SLACK_BOT_TOKEN }}
           MINOR: ${{ inputs.minor }}
@@ -210,8 +214,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           text="$(cat <<EOF
-          <!subteam^S0CEY294VGC> :rotating_light:
-          *Docker Compose \`camunda-${MINOR}\` was force-bumped* (bypassing the normal Renovate flow).
+          :white_check_mark: *Docker Compose \`camunda-${MINOR}\` was force-bumped* (bypassing the normal Renovate flow).
           *Reason:* ${REASON}
           The rolling \`docker-compose-${MINOR}\` release is being rebuilt at these versions:
           \`\`\`
@@ -220,6 +223,6 @@ jobs:
           Triggered by <${RUN_URL}|this run>.
           EOF
           )"
-          jq -n --arg text "${text}" '{channel: "C076N4G1162", blocks: [{type: "section", text: {type: "mrkdwn", text: $text}}]}' \
+          jq -n --arg text "${text}" '{channel: "C03RPUX701W", blocks: [{type: "section", text: {type: "mrkdwn", text: $text}}]}' \
             | curl -fsS -X POST -H 'Content-type: application/json' -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" --data @- https://slack.com/api/chat.postMessage \
             | jq -e 'if .ok then true else error(.error) end'
