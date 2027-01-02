@@ -52,7 +52,7 @@ jobs:
       - name: Install Cosign CLI
         env:
           # renovate: datasource=github-releases depName=sigstore/cosign
-          COSIGN_VERSION: "v3.1.5"
+          COSIGN_VERSION: "v3.1.7"
         run: |
           set -euo pipefail
           base="https://github.com/sigstore/cosign/releases/download/${COSIGN_VERSION}"
