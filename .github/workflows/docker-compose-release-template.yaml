@@ -108,7 +108,7 @@ jobs:
       - name: Import the distro-ci App key from Vault
         if: github.event_name != 'pull_request'
         id: secrets
-        uses: camunda/infraex-common-config/.github/actions/vault-secrets@3dda2c233b13b955cd3c03319b669697f79ce303 # 3.0.32
+        uses: camunda/infraex-common-config/.github/actions/vault-secrets@0fc6072ff24ecfdbee245f6987b2d8d34be7ac8d # 3.0.34
         with:
           url: ${{ secrets.VAULT_ADDR }}
           role: github-actions-smx-ci
